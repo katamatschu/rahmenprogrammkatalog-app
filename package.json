@@ -1,0 +1,12 @@
+{
+  "name": "rahmenprogramm-katalog",
+  "version": "1.3.0",
+  "description": "Rahmenprogrammkatalog mit Netlify Backend",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^7.1.0"
+  }
+}

@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rahmenprogrammkatalog</title>
+<style>
+:root {
+  --navy:#1c2d42; --blue:#1F4E78; --orange:#e35205; --light:#F3F6FA; --line:#D9E2EC; --text:#1B1F24;
+  --green:#e8f4ec; --yellow:#fff8cc; --red:#ffe0e0;
+}
+* { box-sizing: border-box; }
+body { font-family: Arial, Helvetica, sans-serif; margin:0; color:var(--text); background:#fff; }
+header { background:var(--orange); color:white; padding:24px 32px; }
+h1 { margin:0 0 8px 0; font-size:26px; }
+header p { margin:0; color:#fff5f0; }
+main { padding:24px 32px; }
+
+.toolbar { display:grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap:12px; background:var(--light); border:1px solid var(--line); padding:16px; border-radius:10px; position:sticky; top:0; z-index:2; }
+label { font-size:12px; font-weight:bold; color:#334155; display:block; margin-bottom:4px; }
+select, input, textarea { width:100%; padding:9px 10px; border:1px solid #B8C4D2; border-radius:8px; font-size:14px; background:white; font-family:inherit; }
+
+button.reset-btn { width:100%; padding:9px 10px; border:1px solid var(--orange); border-radius:8px; font-size:14px; background:var(--orange); color:white; font-weight:bold; cursor:pointer; }
+button.reset-btn:hover { background:#c04000; }
+.reset-wrap { display:flex; flex-direction:column; justify-content:end; }
+
+.stats-bar { background:#fff; border:1px solid var(--line); border-left:5px solid var(--blue); padding:14px 18px; border-radius:8px; margin:18px 0; font-size:16px; font-weight:bold; color:#0F243E; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+.stats-bar .pill { background:#f1f5f9; padding:4px 10px; border-radius:999px; font-size:13px; font-weight:normal; border:1px solid #e2e8f0; }
+
+.grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap:16px; }
+.card { border:1px solid var(--line); border-radius:12px; background:white; box-shadow:0 1px 3px rgba(0,0,0,.05); overflow:hidden; display:flex; flex-direction:column; }
+.card.is-raw { background:#f8fafc; border-color:#e2e8f0; }
+.card-head { display:flex; justify-content:space-between; gap:12px; padding:14px 16px; background:#FAFBFC; border-bottom:1px solid var(--line); }
+.card.is-raw .card-head { background:#f1f5f9; }
+.card h2 { margin:0; font-size:18px; line-height:1.25; }
+.badge { display:inline-block; min-width:36px; text-align:center; border-radius:999px; padding:5px 9px; font-weight:bold; border:1px solid rgba(0,0,0,.08); font-size:12px; }
+.A { background:var(--green); } .B { background:var(--yellow); } .C { background:var(--red); } .Prüfen { background:#e2e8f0; color:#475569; }
+.card-body { padding:14px 16px; font-size:14px; flex-grow:1; }
+.row { margin:7px 0; }
+.row b { color:#334155; }
+.links { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+a.btn, button.btn { display:inline-block; color:#0F243E; text-decoration:none; border:1px solid #B8C4D2; border-radius:8px; padding:7px 10px; background:#F8FAFC; font-weight:bold; cursor:pointer; font-size:13px; font-family:inherit; text-align:center; }
+a.btn:hover, button.btn:hover { background:#EAF2F8; }
+.small { color:#64748B; font-size:12px; }
+
+details.compact { border:1px solid #e2e8f0; border-radius:6px; background:#fff; margin-top:10px; }
+details.compact summary { padding:8px 12px; font-weight:bold; font-size:13px; cursor:pointer; color:#334155; background:#f8fafc; border-radius:6px; outline:none; user-select:none; }
+details.compact[open] summary { border-bottom-left-radius:0; border-bottom-right-radius:0; border-bottom:1px solid #e2e8f0; }
+details.compact .content { padding:12px; font-size:13px; background:#fff; border-bottom-left-radius:6px; border-bottom-right-radius:6px; }
+
+.empty-state { text-align:center; padding:40px 20px; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:12px; margin-top:20px; }
+.empty-state h3 { margin-top:0; color:#0f243e; }
+
+footer { padding:18px 32px; color:#64748B; font-size:12px; border-top:1px solid var(--line); margin-top:28px; }
+
+@media (max-width: 900px) { 
+  .toolbar { grid-template-columns: 1fr 1fr; } 
+  main { padding:16px; } 
+  header { padding:18px; } 
+}
+@media (max-width: 600px) {
+  .toolbar { grid-template-columns: 1fr; }
+  .grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Rahmenprogrammkatalog</h1>
+  <p><span id="adminToggle" style="cursor:default; user-select:none;">&copy;</span> Peter Klos | Aktuelle Fassung (Juni 2026): Optimiertes Design mit intuitiven Kategorien, Hotelfilter und dynamischer Entfernungsberechnung für die Rahmenprogrammplanung.</p>
+</header>
+<main>
+
+  <div id="adminBar" style="display:none; background:var(--orange); padding:12px 18px; margin-bottom:14px; border-radius:10px; color:white; flex-wrap:wrap; gap:10px; align-items:center; box-shadow:0 2px 5px rgba(0,0,0,0.1);">
+    <strong style="font-size:16px;">🛠️ Admin-Modus aktiv</strong>
+    <span style="font-size:12px; margin-right:auto; opacity:0.9;">Admin-Modus: Änderungen können lokal exportiert oder über die geschützte Speicherfunktion sofort live gespeichert werden. Vor jeder Live-Speicherung wird automatisch ein Backup erstellt.</span>
+    <button class="btn" style="background:white; color:var(--orange); border:none;" onclick="openEditModal(null)">➕ Neuer Eintrag</button>
+    <button class="btn" style="background:#1c2d42; color:white; border:none;" onclick="exportData()">💾 Änderungen Exportieren (data.js)</button>
+    <button class="btn" style="background:#dc2626; color:white; border:none;" onclick="saveLive()">☁️ Live speichern</button>
+  </div>
+
+  <section class="toolbar">
+    <div><label for="quality">Datenqualität</label><select id="quality">
+      <option value="geprueft" selected>Nur geprüfte Einträge</option>
+      <option value="alle">Alle Einträge anzeigen</option>
+      <option value="roh">Nur Rohimport / Prüfen</option>
+    </select></div>
+    <div><label for="city">Stadt</label><select id="city"></select></div>
+    <div><label for="hotel">Hotel</label><select id="hotel"></select></div>
+    <div><label for="day">Wochentag</label><select id="day"></select></div>
+    <div><label for="priority">Priorität</label><select id="priority"></select></div>
+    <div><label for="bookability">Buchbarkeit</label><select id="bookability"></select></div>
+    <div><label for="q">Suche</label><input id="q" placeholder="Programm, Anbieter, Hotel..."></div>
+    <div class="reset-wrap"><button id="resetFilters" class="reset-btn" type="button">Zurücksetzen</button></div>
+  </section>
+  
+  <div id="exportBar" style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;">
+    <button class="btn" style="background:#1F4E78; color:white; border:none;" onclick="exportCSV()">Auswahl als CSV exportieren</button>
+    <button class="btn" style="background:#1F4E78; color:white; border:none;" onclick="exportPrint()">Auswahl drucken / PDF erstellen</button>
+    <button class="btn" style="background:#1F4E78; color:white; border:none;" onclick="exportWeekly()">Kompakte Wochenübersicht drucken</button>
+  </div>
+  <div id="statsBar" class="stats-bar"></div>
+  <section id="cards" class="grid"></section>
+</main>
+<footer>
+  Version 1.2 · Stand: Juni 2026 · Bereinigter Vollkatalog aus PDF-/Masterdaten · Maps-Links und Kontaktdaten externer Top-Empfehlungen ergänzt · Rohimport-Einträge sind prüfpflichtig · Vor verbindlicher Buchung sind Preis, Verfügbarkeit, Gruppengröße, Treffpunkt, Barrierefreiheit und Stornobedingungen zu bestätigen.
+</footer>
+
+<div id="editModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:1000; align-items:center; justify-content:center; overflow-y:auto; padding:20px;">
+  <div style="background:white; border-radius:12px; width:100%; max-width:800px; padding:24px; box-shadow:0 10px 25px rgba(0,0,0,0.2); max-height:90vh; overflow-y:auto;">
+    <h2 id="modalTitle" style="margin-top:0; margin-bottom:16px;">Eintrag bearbeiten</h2>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px; margin-bottom:20px;">
+      <div><label>Programm</label><input id="em_programm"></div>
+      <div><label>Stadt</label><input id="em_stadt"></div>
+      <div><label>Wochentag</label><input id="em_wochentag"></div>
+      <div><label>Kategorie</label><input id="em_kategorie"></div>
+      <div><label>Priorität</label><select id="em_prioritaet"><option value="A">A - Top-Empfehlung</option><option value="B">B - Gute Alternative</option><option value="C">C - Spezialprogramm</option><option value="Prüfen">Prüfen</option></select></div>
+      <div><label>Anbieter</label><input id="em_anbieter"></div>
+      <div><label>Buchbarkeit</label><input id="em_buchbarkeit"></div>
+      <div><label>Hotels (kommagetrennt)</label><input id="em_hotels"></div>
+      <div><label>Kontakt</label><input id="em_kontakt"></div>
+      <div><label>Adresse</label><input id="em_adresse"></div>
+      <div><label>Telefon</label><input id="em_telefon"></div>
+      <div><label>E-Mail</label><input id="em_email"></div>
+      <div><label>Website URL</label><input id="em_website"></div>
+      <div><label>Google Maps URL</label><input id="em_maps"></div>
+      <div><label>Status</label><input id="em_status"></div>
+      <div><label>Quelle</label><input id="em_quelle"></div>
+      <div style="grid-column:1/-1;"><label>Eignung / Begründung</label><textarea id="em_begruendung" rows="2"></textarea></div>
+      <div style="grid-column:1/-1;"><label>Risiko / Prüfung</label><textarea id="em_risiko" rows="2"></textarea></div>
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:12px;">
+      <button class="btn reset-btn" style="width:auto; background:#64748B; border-color:#64748B;" onclick="closeEditModal()">Abbrechen</button>
+      <button class="btn reset-btn" style="width:auto;" onclick="saveEditModal()">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+let data = [];
+let fallbackData = window.katalogDaten || [];
+
+async function saveLive() {
+  if (!confirm("Diese Änderung wird sofort live gespeichert. Fortfahren?")) return;
+  const pw = prompt("Admin-Passwort eingeben:");
+  if (!pw) return;
+
+  const cleanData = data.map(d => { const copy = {...d}; delete copy._id; return copy; });
+  try {
+    const res = await fetch('/.netlify/functions/katalog-save', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + pw
+      },
+      body: JSON.stringify(cleanData)
+    });
+    if (res.ok) {
+      alert("Erfolgreich live gespeichert!");
+    } else {
+      const err = await res.json();
+      alert("Fehler beim Speichern: " + (err.error || res.statusText));
+    }
+  } catch(e) {
+    alert("Netzwerkfehler: " + e.message);
+  }
+}
+
+let isAdmin = false;
+let editingId = null;
+
+document.getElementById('adminToggle').addEventListener('click', () => {
+  if (isAdmin) { isAdmin = false; render(); } else {
+    const pin = prompt("Admin-PIN eingeben:");
+    if (pin === "1234") { isAdmin = true; render(); } else if (pin !== null) { alert("Falsche PIN."); }
+  }
+});
+
+function openEditModal(id) {
+  if (!id) {
+    editingId = null;
+    document.getElementById("modalTitle").textContent = "Neuer Eintrag";
+    ['programm','stadt','wochentag','kategorie','prioritaet','anbieter','buchbarkeit','hotels','kontakt','adresse','telefon','email','website','maps','status','quelle','begruendung','risiko'].forEach(f => {
+      const el = document.getElementById('em_' + f);
+      if (el) el.value = '';
+    });
+  } else {
+    editingId = id;
+    const d = data.find(x => x._id === id);
+    if(!d) return;
+    document.getElementById("modalTitle").textContent = "Eintrag bearbeiten";
+    ['programm','stadt','wochentag','kategorie','prioritaet','anbieter','buchbarkeit','hotels','kontakt','adresse','telefon','email','website','maps','status','quelle','begruendung','risiko'].forEach(f => {
+      const el = document.getElementById('em_' + f);
+      if (el) el.value = f === 'hotels' ? (Array.isArray(d[f]) ? d[f].join(', ') : safe(d[f])) : safe(d[f]);
+    });
+  }
+  document.getElementById("editModal").style.display = "flex";
+}
+
+function closeEditModal() { document.getElementById("editModal").style.display = "none"; }
+
+function saveEditModal() {
+  let d;
+  if (editingId === null) { d = { _id: 'id_' + Date.now() }; data.push(d); } 
+  else { d = data.find(x => x._id === editingId); }
+  
+  ['programm','stadt','wochentag','kategorie','prioritaet','anbieter','buchbarkeit','hotels','kontakt','adresse','telefon','email','website','maps','status','quelle','begruendung','risiko'].forEach(f => {
+    const el = document.getElementById('em_' + f);
+    if(el) {
+      if (f === 'hotels') { d[f] = el.value.split(',').map(h => h.trim()).filter(Boolean); } 
+      else { d[f] = el.value.trim(); }
+    }
+  });
+  closeEditModal(); updateHotelOptions(); render();
+}
+
+function exportData() {
+  const cleanData = data.map(d => { const copy = {...d}; delete copy._id; return copy; });
+  const content = "window.katalogDaten = " + JSON.stringify(cleanData, null, 2) + ";";
+  const blob = new Blob([content], { type: "text/javascript;charset=utf-8" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "data.js"; a.click();
+}
+
+const dayOrder = {"Montag":0,"Dienstag":1,"Mittwoch":2,"Donnerstag":3,"Freitag":4,"Samstag":5,"Sonntag":6};
+const priOrder = {"A":1, "B":2, "C":3, "Prüfen":4};
+const prioLabels = { "A": "⭐ Top-Empfehlung", "B": "Gute Alternative", "C": "Spezialprogramm", "Prüfen": "Prüfen" };
+
+function uniq(arr) { return [...new Set(arr.filter(Boolean))]; }
+function fillSelect(id, values, allLabel) {
+  const el = document.getElementById(id);
+  const current = el.value;
+  el.innerHTML = "";
+  const opt = document.createElement("option"); opt.value=""; opt.textContent=allLabel; el.appendChild(opt);
+  values.forEach(v => { const o=document.createElement("option"); o.value=v; o.textContent=v; el.appendChild(o); });
+  if (values.includes(current)) el.value = current;
+}
+
+function fillSelectPriority() {
+  const el = document.getElementById("priority");
+  el.innerHTML = '<option value="">Alle Prioritäten</option>';
+  Object.entries(prioLabels).forEach(([k,v]) => {
+    const o=document.createElement("option"); o.value=k; o.textContent=v; el.appendChild(o);
+  });
+}
+
+function safe(s) { 
+  return (s ?? "").toString()
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;"); 
+}
+function hotelsOf(d) { return Array.isArray(d.hotels) ? d.hotels : safe(d.hotels).split(",").map(h => h.trim()).filter(Boolean); }
+function allHotelsForCity(city) {
+  return uniq(data
+    .filter(d => !city || d.stadt === city)
+    .flatMap(d => hotelsOf(d)))
+    .sort((a,b)=>a.localeCompare(b, "de"));
+}
+function updateHotelOptions() {
+  const city = document.getElementById("city").value;
+  fillSelect("hotel", allHotelsForCity(city), city ? "Alle Hotels in " + city : "Alle Hotels");
+}
+
+async function initApp() {
+  try {
+    const res = await fetch('/.netlify/functions/katalog-get');
+    if (res.ok) {
+      const liveData = await res.json();
+      if (Array.isArray(liveData) && liveData.length > 0) {
+        data = liveData;
+        console.log("Live-Daten aus Netlify Blobs geladen.");
+      } else {
+        data = fallbackData;
+      }
+    } else {
+      data = fallbackData;
+    }
+  } catch (err) {
+    console.log("Laden der Live-Daten fehlgeschlagen, nutze Fallback data.js");
+    data = fallbackData;
+  }
+  
+  data.forEach((d, i) => { if (!d._id) d._id = 'id_' + i; });
+
+  fillSelect("city", uniq(data.map(d=>d.stadt)).sort((a,b)=>a.localeCompare(b, "de")), "Alle Städte");
+  fillSelect("day", uniq(data.map(d=>d.wochentag)).sort((a,b)=>(dayOrder[a]??99)-(dayOrder[b]??99)), "Alle Tage");
+  fillSelectPriority();
+  fillSelect("bookability", uniq(data.map(d=>d.buchbarkeit)).sort(), "Alle Buchbarkeiten");
+  updateHotelOptions();
+  render();
+}
+document.addEventListener("DOMContentLoaded", initApp);
+
+function isGeprueft(d) {
+  if (['A','B','C'].includes(d.prioritaet)) return true;
+  const s = safe(d.status).toLowerCase();
+  return s.includes('kontakt bereinigt') || s.includes('kontakt bestätigt') || s.includes('geprüft') || s.includes('hotelintern');
+}
+
+function isRohimport(d) {
+  if (d.prioritaet === 'Prüfen') return true;
+  const s = safe(d.status).toLowerCase();
+  return s.includes('rohimport aus pdf');
+}
+
+let currentFilteredData = [];
+
+function render() {
+  document.getElementById('adminBar').style.display = isAdmin ? 'flex' : 'none';
+  
+  const quality = document.getElementById("quality").value;
+  const city = document.getElementById("city").value;
+  const hotel = document.getElementById("hotel").value;
+  const day = document.getElementById("day").value;
+  const pri = document.getElementById("priority").value;
+  const book = document.getElementById("bookability").value;
+  const q = document.getElementById("q").value.toLowerCase();
+  
+  const isInitialState = !city && !hotel && !day && !pri && !book && !q;
+  
+  currentFilteredData = data.filter(d => {
+    if (quality === 'geprueft' && !isGeprueft(d)) return false;
+    if (quality === 'roh' && !isRohimport(d)) return false;
+    
+    if (city && d.stadt !== city) return false;
+    if (hotel && !hotelsOf(d).includes(hotel)) return false;
+    if (day && d.wochentag !== day) return false;
+    if (pri && d.prioritaet !== pri) return false;
+    if (book && d.buchbarkeit !== book) return false;
+    
+    if (q) {
+      const searchStr = [d.programm, d.anbieter, d.kategorie, Array.isArray(d.hotels) ? d.hotels.join(' ') : d.hotels, d.status, d.begruendung].concat(d.varianten || []).join(' ').toLowerCase();
+      if (!searchStr.includes(q)) return false;
+    }
+    return true;
+  });
+  
+  currentFilteredData.sort((a,b)=> (priOrder[a.prioritaet]??99)-(priOrder[b.prioritaet]??99) || (dayOrder[a.wochentag]??99)-(dayOrder[b.wochentag]??99) || safe(a.programm).localeCompare(safe(b.programm), "de"));
+  
+  const statsBar = document.getElementById("statsBar");
+  const cards = document.getElementById("cards");
+  
+  if (isInitialState) {
+    statsBar.innerHTML = `Bitte Stadt, Hotel, Wochentag oder Suchbegriff auswählen. Es sind ${data.length.toLocaleString('de-DE')} Rahmenprogramm-Einträge geladen.`;
+    cards.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">
+      <h3>👋 Willkommen im Rahmenprogrammkatalog</h3>
+      <p style="color:#64748B;max-width:600px;margin:0 auto;">Nutzen Sie die Filter in der Leiste oben, um passende Programme für Ihr Seminar zu finden.<br>Ihnen stehen ${data.length.toLocaleString('de-DE')} verdichtete Optionen zur Verfügung.</p>
+    </div>`;
+    return;
+  }
+  
+  let contextParts = [];
+  if (q) contextParts.push(`Suche: "${q}"`);
+  if (city) contextParts.push(city);
+  if (hotel) contextParts.push(hotel);
+  if (day) contextParts.push(day);
+  if (pri) contextParts.push(prioLabels[pri] || pri);
+  if (book) contextParts.push(book);
+  if (quality === 'geprueft') contextParts.push("Nur geprüfte Einträge");
+  else if (quality === 'roh') contextParts.push("Nur Rohimport");
+  
+  statsBar.innerHTML = `<span>${currentFilteredData.length.toLocaleString('de-DE')} Treffer für ${contextParts.join(' · ')}</span>
+    <span style="margin-left:auto;display:flex;gap:8px;">
+      ${currentFilteredData.filter(d=>d.prioritaet==="A").length > 0 ? `<span class="pill">⭐ ${currentFilteredData.filter(d=>d.prioritaet==="A").length} Top-Empfehlung</span>` : ''}
+      ${currentFilteredData.filter(d=>d.prioritaet==="Prüfen").length > 0 ? `<span class="pill" style="color:#64748B;">${currentFilteredData.filter(d=>d.prioritaet==="Prüfen").length} Prüfen</span>` : ''}
+    </span>`;
+  
+  cards.innerHTML = currentFilteredData.map(d => {
+    const isRaw = d.prioritaet === "Prüfen";
+    const rawNotice = isRaw ? `<div style="color:#64748B;font-size:12px;margin-bottom:8px;">⚠️ Rohimport – Anbieter/Kontakt prüfen</div>` : '';
+    
+    return `
+    <article class="card ${isRaw ? 'is-raw' : ''}">
+      <div class="card-head">
+        <div>
+          <h2>${safe(d.programm)} ${d.kuratierter_eintrag ? '<span style="font-size:12px;color:var(--orange);vertical-align:middle;margin-left:8px;">🌟 Geprüft</span>' : ''}</h2>
+          <div class="small">${safe(d.stadt)} · ${safe(d.wochentag)} · ${safe(d.kategorie)}</div>
+        </div>
+        <span class="badge ${safe(d.prioritaet)}">${prioLabels[d.prioritaet] || safe(d.prioritaet)}</span>
+      </div>
+      <div class="card-body">
+        ${rawNotice}
+        <div class="row"><b>Anbieter:</b> ${safe(d.anbieter)}</div>
+        <div class="row"><b>Hotels:</b> ${Array.isArray(d.hotels) ? d.hotels.map(h => safe(h)).join(", ") : safe(d.hotels)} <span class="small">(${safe(d.anzahl_hotels)} Zuordnungen)</span></div>
+        ${d.begruendung ? `<div class="row" style="margin-top:12px;color:#0f243e;">${safe(d.begruendung)}</div>` : ''}
+        
+        <details class="compact">
+          <summary>Kontakt anzeigen</summary>
+          <div class="content">
+            <div class="row"><b>Kontaktperson:</b> ${safe(d.kontakt)}</div>
+            <div class="row"><b>Adresse:</b> ${safe(d.adresse)}</div>
+            <div class="row"><b>Telefon:</b> ${safe(d.telefon)}</div>
+            <div class="row"><b>E-Mail:</b> ${safe(d.email)}</div>
+            <div class="row"><b>Status:</b> ${safe(d.status)}</div>
+          </div>
+        </details>
+        
+        ${d.risiko ? `
+        <details class="compact">
+          <summary>Prüfung / Risiko</summary>
+          <div class="content">${safe(d.risiko)}</div>
+        </details>` : ''}
+        
+        ${(d.historische_nennungen > 1 || (d.varianten && d.varianten.length > 0)) ? `
+        <details class="compact">
+          <summary>Schreibvarianten / Referenzen anzeigen</summary>
+          <div class="content">
+            ${d.historische_nennungen > 1 ? `<b>${d.historische_nennungen} Nennungen im PDF-Rohbestand</b><br>` : ''}
+            ${d.varianten && d.varianten.length > 0 ? `<ul style="margin:4px 0 0 16px;padding:0;">${d.varianten.map(v => `<li>${safe(v)}</li>`).join('')}</ul>` : ''}
+          </div>
+        </details>` : ''}
+
+        <div class="links">
+          ${isAdmin ? `<button class="btn" style="background:#e2e8f0;border-color:#cbd5e1" onclick="openEditModal('${d._id}')">✏️ Bearbeiten</button>` : ""}
+          ${d.website ? `<a class="btn" target="_blank" href="${d.website}">Website</a>` : ""}
+          ${d.maps ? `<a class="btn" target="_blank" href="${d.maps}">Karte</a>` : ""}
+          ${hotel && d.adresse && d.adresse.toLowerCase() !== "jeweiliges seminarhotel" ? `<a class="btn" style="background:var(--orange);color:white;border-color:var(--orange)" target="_blank" href="https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(hotel + ', ' + d.stadt)}&destination=${encodeURIComponent(d.adresse)}">📍 Route berechnen</a>` : ""}
+          ${d.email ? `<a class="btn" href="mailto:${d.email}">E-Mail</a>` : ""}
+          ${d.telefon ? `<a class="btn" href="tel:${d.telefon.replace(/[^+0-9]/g,"")}">Telefon</a>` : ""}
+          ${d.mailto ? `<a class="btn" href="${d.mailto}">Anfrage vorbereiten</a>` : ""}
+        </div>
+      </div>
+    </article>`;
+  }).join("");
+}
+
+function exportCSV() {
+  const city = document.getElementById("city").value || "gesamt";
+  const hotel = (document.getElementById("hotel").value || "alleHotels").replace(/[^a-z0-9ßäöü]/gi, '_').toLowerCase();
+  const day = document.getElementById("day").value || "alleTage";
+  const dateStr = new Date().toISOString().split('T')[0];
+  const filename = `rahmenprogramm_export_${city}_${hotel}_${day}_${dateStr}.csv`;
+  
+  let csv = '\uFEFF';
+  csv += "Stadt;Hotel;Wochentag;Priorität;Datenqualität / Status;Programm;Kategorie;Anbieter;Buchbarkeit;Kontakt;Adresse;Telefon;E-Mail;Website;Maps;Eignung;Prüfung / Risiko;Historische Nennungen;Schreibvarianten;Referenzen\\n";
+  
+  currentFilteredData.forEach(d => {
+    const row = [
+      d.stadt,
+      Array.isArray(d.hotels) ? d.hotels.join(', ') : d.hotels,
+      d.wochentag,
+      d.prioritaet,
+      d.status,
+      d.programm,
+      d.kategorie,
+      d.anbieter,
+      d.buchbarkeit,
+      d.kontakt,
+      d.adresse,
+      d.telefon,
+      d.email,
+      d.website,
+      d.maps,
+      d.begruendung,
+      d.risiko,
+      d.historische_nennungen,
+      (d.varianten || []).join(', '),
+      (d.referenzen || []).join(', ')
+    ].map(v => {
+      let s = safe(v).replace(/"/g, '""');
+      return `"${s}"`;
+    });
+    csv += row.join(';') + '\\n';
+  });
+  
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+}
+
+function getFilterContextHTML(ignoreDay = false) {
+  const quality = document.getElementById("quality").options[document.getElementById("quality").selectedIndex].text;
+  const city = document.getElementById("city").value || "Alle Städte";
+  const hotel = document.getElementById("hotel").value || "Alle Hotels";
+  const day = document.getElementById("day").value || "Alle Tage";
+  let html = `<b>Stadt:</b> ${city}<br><b>Hotel:</b> ${hotel}<br>`;
+  if (!ignoreDay) html += `<b>Wochentag:</b> ${day}<br>`;
+  html += `<b>Datenqualität:</b> ${quality}`;
+  return html;
+}
+
+function exportPrint() {
+  const win = window.open('', '_blank');
+  let html = `<html><head><title>Rahmenprogrammkatalog – Export</title>
+    <style>
+      body { font-family: Arial, sans-serif; font-size: 12px; color: #333; line-height: 1.4; padding: 20px; }
+      h1 { font-size: 18px; margin-bottom: 5px; }
+      .header-info { margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #000; }
+      .item { margin-bottom: 15px; page-break-inside: avoid; border-bottom: 1px solid #ddd; padding-bottom: 10px; }
+      .item h2 { font-size: 14px; margin: 0 0 5px 0; color: #1c2d42; }
+      .badge { display: inline-block; padding: 2px 6px; border-radius: 4px; font-weight: bold; font-size: 10px; border: 1px solid #ccc; }
+      .row { margin: 2px 0; }
+      .small { font-size: 10px; color: #666; }
+    </style></head><body>
+    <div class="header-info">
+      <h1>Rahmenprogrammkatalog – Export</h1>
+      <div class="small" style="margin-bottom:10px;">Version 1.0 · Stand: Juni 2026 · Bereinigter Vollkatalog aus PDF-/Masterdaten · Rohimport-Einträge sind prüfpflichtig</div>
+      <p>${getFilterContextHTML()}</p>
+      <p><b>Anzahl Treffer:</b> ${currentFilteredData.length}</p>
+    </div>
+  `;
+  
+  currentFilteredData.forEach(d => {
+    let refs = (d.varianten || []).concat(d.referenzen || []).join(', ');
+    html += `
+    <div class="item">
+      <h2>${safe(d.programm)} <span class="badge">${safe(d.prioritaet)}</span></h2>
+      <div class="row"><b>Wochentag:</b> ${safe(d.wochentag)} | <b>Kategorie:</b> ${safe(d.kategorie)} | <b>Buchbarkeit:</b> ${safe(d.buchbarkeit)}</div>
+      <div class="row"><b>Anbieter:</b> ${safe(d.anbieter)}</div>
+      <div class="row"><b>Kontakt:</b> ${[d.kontakt, d.adresse, d.telefon, d.email, d.website].filter(Boolean).join(' · ')}</div>
+      ${d.begruendung ? `<div class="row"><b>Eignung:</b> ${safe(d.begruendung)}</div>` : ''}
+      ${d.risiko ? `<div class="row"><b>Prüfung/Risiko:</b> ${safe(d.risiko)}</div>` : ''}
+      <div class="small" style="margin-top:4px;">Nennungen im Altbestand: ${d.historische_nennungen || 1}${refs ? ` | Referenzen/Varianten: ${refs}` : ''}</div>
+    </div>`;
+  });
+  
+  html += `</body></html>`;
+  win.document.write(html);
+  win.document.close();
+  setTimeout(() => win.print(), 500);
+}
+
+function exportWeekly() {
+  const quality = document.getElementById("quality").value;
+  const city = document.getElementById("city").value;
+  const hotel = document.getElementById("hotel").value;
+  const pri = document.getElementById("priority").value;
+  const book = document.getElementById("bookability").value;
+  const q = document.getElementById("q").value.toLowerCase();
+  
+  let weeklyData = data.filter(d => {
+    if (quality === 'geprueft' && !isGeprueft(d)) return false;
+    if (quality === 'roh' && !isRohimport(d)) return false;
+    if (city && d.stadt !== city) return false;
+    if (hotel && !hotelsOf(d).includes(hotel)) return false;
+    // Wochentag wird für die Wochenübersicht explizit ignoriert!
+    if (pri && d.prioritaet !== pri) return false;
+    if (book && d.buchbarkeit !== book) return false;
+    if (q) {
+      const searchStr = [d.programm, d.anbieter, d.kategorie, Array.isArray(d.hotels) ? d.hotels.join(' ') : d.hotels, d.status, d.begruendung].concat(d.varianten || []).join(' ').toLowerCase();
+      if (!searchStr.includes(q)) return false;
+    }
+    return true;
+  });
+  
+  weeklyData.sort((a,b)=> (priOrder[a.prioritaet]??99)-(priOrder[b.prioritaet]??99) || (dayOrder[a.wochentag]??99)-(dayOrder[b.wochentag]??99) || safe(a.programm).localeCompare(safe(b.programm), "de"));
+
+  const win = window.open('', '_blank');
+  let html = `<html><head><title>Wochenübersicht</title>
+    <style>
+      body { font-family: Arial, sans-serif; font-size: 11px; color: #333; padding: 20px; }
+      h1 { font-size: 18px; margin-bottom: 5px; }
+      .header-info { margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #000; }
+      table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+      th { background: #f1f5f9; border: 1px solid #cbd5e1; padding: 8px; text-align: left; font-size: 13px; }
+      td { border: 1px solid #cbd5e1; padding: 8px; vertical-align: top; }
+      .prog-item { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px dashed #e2e8f0; }
+      .prog-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+      .prog-title { font-weight: bold; color: #1c2d42; margin-bottom: 3px; font-size:12px; }
+      .badge { font-weight: bold; font-size: 10px; color:#e35205; }
+      .small { font-size: 10px; color: #666; }
+    </style></head><body>
+    <div class="header-info">
+      <h1>Kompakte Wochenübersicht</h1>
+      <p>${getFilterContextHTML(true)}</p>
+    </div>
+    <table>
+      <tr>
+        <th>Montag</th>
+        <th>Dienstag</th>
+        <th>Mittwoch</th>
+        <th>Donnerstag</th>
+      </tr>
+      <tr>
+  `;
+  
+  ["Montag", "Dienstag", "Mittwoch", "Donnerstag"].forEach(day => {
+    html += `<td>`;
+    let items = weeklyData.filter(d => d.wochentag === day);
+    if(items.length === 0) html += `<div class="small">Keine Einträge für diesen Tag in der Auswahl.</div>`;
+    items.forEach(d => {
+      html += `
+      <div class="prog-item">
+        <div class="prog-title">${safe(d.programm)} <span class="badge">[${safe(d.prioritaet)}]</span></div>
+        <div class="small"><b>Anbieter:</b> ${safe(d.anbieter)}</div>
+        <div class="small"><b>Buchbar:</b> ${safe(d.buchbarkeit)}</div>
+        ${d.begruendung ? `<div class="small" style="margin-top:3px;"><i>${safe(d.begruendung)}</i></div>` : ''}
+      </div>`;
+    });
+    html += `</td>`;
+  });
+  
+  html += `</tr></table></body></html>`;
+  win.document.write(html);
+  win.document.close();
+  setTimeout(() => win.print(), 500);
+}
+
+function resetFilters() {
+  document.getElementById("quality").value = "geprueft";
+  document.getElementById("city").value = "";
+  updateHotelOptions();
+  document.getElementById("hotel").value = "";
+  document.getElementById("day").value = "";
+  document.getElementById("priority").value = "";
+  document.getElementById("bookability").value = "";
+  document.getElementById("q").value = "";
+  render();
+}
+document.getElementById("resetFilters").addEventListener("click", resetFilters);
+document.getElementById("city").addEventListener("input", () => { updateHotelOptions(); render(); });
+["quality","hotel","day","priority","bookability","q"].forEach(id => document.getElementById(id).addEventListener("input", render));
+</script>
+</body>
+</html>
